@@ -22,4 +22,9 @@ ZTS,2026-11-06,2026-11-17,11,80.60,83.72,0.0387,15.89,0.1148,Healthcare,PEAD win
 NVDA,2026-11-18,2026-11-23,5,156.10,163.34,0.0464,8.5,0.0699,Technology,down -17.1% from $156.10,fill
 P,2026-11-19,2026-11-23,4,105.06,105.08,0.0002,10.26,0.0808,Technology,down -9.1% from $105.06,fill
 KEYS,2026-11-20,2026-11-27,7,292.00,272.86,-0.0656,6.8,0.0598,Technology,down -8.3% from $292.00,fill
-DIS,2026-11-17,2026-11-27,10,117.18,127.70,0.0897,5.36,0.052,Communication Services,PEAD window closed (10d elapsed),estimate
+DIS,2026-11-17,2026-11-30,13,117.18,127.10,0.0847,5.36,0.052,Communication Services,PEAD window closed (10d elapsed),fill
+INTU,2026-11-20,2026-12-01,10,277.29,270.55,-0.0243,10.23,0.0807,Technology,PEAD window closed (10d elapsed),estimate
+LOW,2026-11-18,2026-12-01,12,221.04,236.67,0.0707,7.64,0.0644,Consumer Cyclical,PEAD window closed (10d elapsed),estimate
+PANW,2026-11-19,2026-12-01,11,360.37,391.00,0.0850,8.25,0.0667,Technology,PEAD window closed (10d elapsed),estimate
+TGT,2026-11-18,2026-12-01,12,167.45,170.90,0.0206,27.4,0.184,Consumer Defensive,PEAD window closed (10d elapsed),estimate
+WSM,2026-11-19,2026-12-01,11,220.40,206.69,-0.0622,7.69,0.0642,Consumer Cyclical,PEAD window closed (10d elapsed),estimate

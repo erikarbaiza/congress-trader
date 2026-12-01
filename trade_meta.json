@@ -22,35 +22,5 @@
     "position_pct": 0.0927,
     "sector": "Technology",
     "surprise_pct": 12.16
-  },
-  "INTU": {
-    "entry_date": "2026-11-20T22:21:54.096079+00:00",
-    "position_pct": 0.0807,
-    "sector": "Technology",
-    "surprise_pct": 10.23
-  },
-  "LOW": {
-    "entry_date": "2026-11-18T22:43:38.420416+00:00",
-    "position_pct": 0.0644,
-    "sector": "Consumer Cyclical",
-    "surprise_pct": 7.64
-  },
-  "PANW": {
-    "entry_date": "2026-11-19T22:47:35.660117+00:00",
-    "position_pct": 0.0667,
-    "sector": "Technology",
-    "surprise_pct": 8.25
-  },
-  "TGT": {
-    "entry_date": "2026-11-18T22:43:38.144650+00:00",
-    "position_pct": 0.184,
-    "sector": "Consumer Defensive",
-    "surprise_pct": 27.4
-  },
-  "WSM": {
-    "entry_date": "2026-11-19T22:47:35.717022+00:00",
-    "position_pct": 0.0642,
-    "sector": "Consumer Cyclical",
-    "surprise_pct": 7.69
   }
 }
