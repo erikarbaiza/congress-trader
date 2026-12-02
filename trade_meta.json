@@ -22,5 +22,17 @@
     "position_pct": 0.0927,
     "sector": "Technology",
     "surprise_pct": 12.16
+  },
+  "NTAP": {
+    "entry_date": "2026-12-02T13:16:41.016692+00:00",
+    "position_pct": 0.0721,
+    "sector": "Technology",
+    "surprise_pct": 8.81
+  },
+  "OKTA": {
+    "entry_date": "2026-12-02T13:16:40.879891+00:00",
+    "position_pct": 0.0907,
+    "sector": "Technology",
+    "surprise_pct": 11.83
   }
 }
