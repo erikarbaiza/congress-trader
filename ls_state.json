@@ -1,5 +1,16 @@
 {
   "positions": {
+    "CPRT": {
+      "entry_date": "2026-12-03",
+      "event_date": "2026-12-01",
+      "exit_date": "2027-01-04",
+      "order_id": "6ddb5ffa-61ec-458c-9bbc-ccf7e04e2f41",
+      "planned_entry": "2026-12-02",
+      "qty": 172,
+      "side": -1,
+      "surprise_pct": -5.13,
+      "surprise_px": -0.0626
+    },
     "DE": {
       "entry_date": "2026-11-27",
       "entry_fill": 645.26,
@@ -91,6 +102,7 @@
     "HPE|2026-11-23",
     "DELL|2026-11-24",
     "HPQ|2026-11-24",
-    "DE|2026-11-25"
+    "DE|2026-11-25",
+    "CPRT|2026-12-01"
   ]
 }
