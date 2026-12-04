@@ -2,6 +2,9 @@
   "positions": {
     "CPRT": {
       "entry_date": "2026-12-03",
+      "entry_fill": 29.0953,
+      "entry_open": 29.1,
+      "entry_slip_bp": 1.6,
       "event_date": "2026-12-01",
       "exit_date": "2027-01-04",
       "order_id": "6ddb5ffa-61ec-458c-9bbc-ccf7e04e2f41",
@@ -10,6 +13,17 @@
       "side": -1,
       "surprise_pct": -5.13,
       "surprise_px": -0.0626
+    },
+    "CRM": {
+      "entry_date": "2026-12-04",
+      "event_date": "2026-12-02",
+      "exit_date": "2027-01-05",
+      "order_id": "14419bb6-5bd3-4343-a199-c4fcf51493a8",
+      "planned_entry": "2026-12-04",
+      "qty": 28,
+      "side": 1,
+      "surprise_pct": 20.0,
+      "surprise_px": 0.3587
     },
     "DE": {
       "entry_date": "2026-11-27",
@@ -67,6 +81,17 @@
       "surprise_pct": 12.16,
       "surprise_px": 0.3221
     },
+    "HRL": {
+      "entry_date": "2026-12-04",
+      "event_date": "2026-12-03",
+      "exit_date": "2027-01-05",
+      "order_id": "fa0edbe2-ff23-4e55-b60d-72def1c00d3b",
+      "planned_entry": "2026-12-04",
+      "qty": 263,
+      "side": -1,
+      "surprise_pct": -8.11,
+      "surprise_px": -0.1359
+    },
     "SJM": {
       "entry_date": "2026-11-25",
       "entry_fill": 129.6258,
@@ -103,6 +128,8 @@
     "DELL|2026-11-24",
     "HPQ|2026-11-24",
     "DE|2026-11-25",
-    "CPRT|2026-12-01"
+    "CPRT|2026-12-01",
+    "CRM|2026-12-02",
+    "HRL|2026-12-03"
   ]
 }
