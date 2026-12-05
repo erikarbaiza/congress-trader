@@ -16,6 +16,9 @@
     },
     "CRM": {
       "entry_date": "2026-12-04",
+      "entry_fill": 189.3882,
+      "entry_open": 183.36,
+      "entry_slip_bp": 328.8,
       "event_date": "2026-12-02",
       "exit_date": "2027-01-05",
       "order_id": "14419bb6-5bd3-4343-a199-c4fcf51493a8",
@@ -83,6 +86,9 @@
     },
     "HRL": {
       "entry_date": "2026-12-04",
+      "entry_fill": 19.7404,
+      "entry_open": 19.72,
+      "entry_slip_bp": -10.3,
       "event_date": "2026-12-03",
       "exit_date": "2027-01-05",
       "order_id": "fa0edbe2-ff23-4e55-b60d-72def1c00d3b",
