@@ -28,5 +28,7 @@ LOW,2026-11-18,2026-12-01,13,221.04,234.65,0.0616,7.64,0.0644,Consumer Cyclical,
 PANW,2026-11-19,2026-12-01,12,360.37,391.61,0.0867,8.25,0.0667,Technology,PEAD window closed (10d elapsed),fill
 TGT,2026-11-18,2026-12-01,13,167.45,170.02,0.0154,27.4,0.184,Consumer Defensive,PEAD window closed (10d elapsed),fill
 WSM,2026-11-19,2026-12-01,12,220.40,204.16,-0.0737,7.69,0.0642,Consumer Cyclical,PEAD window closed (10d elapsed),fill
-A,2026-11-24,2026-12-04,10,188.99,184.37,-0.0244,7.51,0.0645,Healthcare,PEAD window closed (10d elapsed),estimate
-HPE,2026-11-24,2026-12-04,10,42.30,45.90,0.0851,10.85,0.0847,Technology,PEAD window closed (10d elapsed),estimate
+A,2026-11-24,2026-12-07,13,188.99,182.53,-0.0342,7.51,0.0645,Healthcare,PEAD window closed (10d elapsed),fill
+HPE,2026-11-24,2026-12-07,13,42.30,44.17,0.0443,10.85,0.0847,Technology,PEAD window closed (10d elapsed),fill
+BBY,2026-11-25,2026-12-08,13,99.78,103.00,0.0323,8.72,0.0719,Consumer Cyclical,PEAD window closed (10d elapsed),estimate
+HPQ,2026-11-27,2026-12-08,10,31.27,31.72,0.0144,12.16,0.0927,Technology,PEAD window closed (10d elapsed),estimate
