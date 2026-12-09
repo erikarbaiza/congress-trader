@@ -1,4 +1,10 @@
 {
+  "AZO": {
+    "entry_date": "2026-12-09T01:29:08.604776+00:00",
+    "position_pct": 0.0566,
+    "sector": "Consumer Cyclical",
+    "surprise_pct": 6.74
+  },
   "DG": {
     "entry_date": "2026-12-03T17:29:22.873952+00:00",
     "position_pct": 0.054,
@@ -10,6 +16,12 @@
     "position_pct": 0.0556,
     "sector": "Consumer Defensive",
     "surprise_pct": 6.03
+  },
+  "LULU": {
+    "entry_date": "2026-12-09T01:29:08.579518+00:00",
+    "position_pct": 0.1993,
+    "sector": "Consumer Cyclical",
+    "surprise_pct": 65.71
   },
   "NTAP": {
     "entry_date": "2026-12-02T13:16:41.016692+00:00",
