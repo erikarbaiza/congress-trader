@@ -98,6 +98,17 @@
       "surprise_pct": -8.11,
       "surprise_px": -0.1359
     },
+    "LULU": {
+      "entry_date": "2026-12-10",
+      "event_date": "2026-12-08",
+      "exit_date": "2027-01-11",
+      "order_id": "e056d066-5321-4061-980f-bafd045c5424",
+      "planned_entry": "2026-12-10",
+      "qty": 51,
+      "side": 1,
+      "surprise_pct": 65.71,
+      "surprise_px": 0.7179
+    },
     "SJM": {
       "entry_date": "2026-11-25",
       "entry_fill": 129.6258,
@@ -136,6 +147,7 @@
     "DE|2026-11-25",
     "CPRT|2026-12-01",
     "CRM|2026-12-02",
-    "HRL|2026-12-03"
+    "HRL|2026-12-03",
+    "LULU|2026-12-08"
   ]
 }
