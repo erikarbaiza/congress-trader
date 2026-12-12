@@ -2,6 +2,9 @@
   "positions": {
     "CIEN": {
       "entry_date": "2026-12-11",
+      "entry_fill": 241.6005,
+      "entry_open": 232.1,
+      "entry_slip_bp": -409.3,
       "event_date": "2026-12-10",
       "exit_date": "2027-01-12",
       "order_id": "916b9698-abc3-4324-a8db-88090df3a156",
