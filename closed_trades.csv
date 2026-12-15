@@ -32,3 +32,7 @@ A,2026-11-24,2026-12-07,13,188.99,182.53,-0.0342,7.51,0.0645,Healthcare,PEAD win
 HPE,2026-11-24,2026-12-07,13,42.30,44.17,0.0443,10.85,0.0847,Technology,PEAD window closed (10d elapsed),fill
 BBY,2026-11-25,2026-12-08,13,99.78,102.06,0.0229,8.72,0.0719,Consumer Cyclical,PEAD window closed (10d elapsed),fill
 HPQ,2026-11-27,2026-12-08,11,31.27,31.73,0.0146,12.16,0.0927,Technology,PEAD window closed (10d elapsed),fill
+DG,2026-12-03,2026-12-15,11,132.78,139.17,0.0481,5.67,0.054,Consumer Defensive,PEAD window closed (10d elapsed),estimate
+KR,2026-12-03,2026-12-15,11,67.76,68.85,0.0161,6.03,0.0556,Consumer Defensive,PEAD window closed (10d elapsed),estimate
+NTAP,2026-12-02,2026-12-15,12,167.36,166.40,-0.0058,8.81,0.0721,Technology,PEAD window closed (10d elapsed),estimate
+OKTA,2026-12-02,2026-12-15,12,198.99,197.99,-0.0050,11.83,0.0907,Technology,PEAD window closed (10d elapsed),estimate
