@@ -112,6 +112,17 @@
       "surprise_pct": -8.11,
       "surprise_px": -0.1359
     },
+    "JBL": {
+      "entry_date": "2026-12-17",
+      "event_date": "2026-12-16",
+      "exit_date": "2027-01-19",
+      "order_id": "199dc231-e4eb-4cbd-8284-2838cd3df4e5",
+      "planned_entry": "2026-12-17",
+      "qty": 17,
+      "side": 1,
+      "surprise_pct": 22.47,
+      "surprise_px": 0.3831
+    },
     "LULU": {
       "entry_date": "2026-12-10",
       "entry_fill": 97.8,
@@ -166,6 +177,7 @@
     "CRM|2026-12-02",
     "HRL|2026-12-03",
     "LULU|2026-12-08",
-    "CIEN|2026-12-10"
+    "CIEN|2026-12-10",
+    "JBL|2026-12-16"
   ]
 }
