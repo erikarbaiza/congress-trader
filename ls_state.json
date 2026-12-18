@@ -70,6 +70,17 @@
       "surprise_pct": 43.4,
       "surprise_px": 0.9686
     },
+    "GIS": {
+      "entry_date": "2026-12-18",
+      "event_date": "2026-12-17",
+      "exit_date": "2027-01-20",
+      "order_id": "1c1a6819-b46f-42a6-98bc-1d083d1119fd",
+      "planned_entry": "2026-12-18",
+      "qty": 159,
+      "side": 1,
+      "surprise_pct": 12.77,
+      "surprise_px": 0.3962
+    },
     "HPE": {
       "entry_date": "2026-11-25",
       "entry_fill": 39.0329,
@@ -114,6 +125,9 @@
     },
     "JBL": {
       "entry_date": "2026-12-17",
+      "entry_fill": 295.75,
+      "entry_open": 291.0,
+      "entry_slip_bp": 163.2,
       "event_date": "2026-12-16",
       "exit_date": "2027-01-19",
       "order_id": "199dc231-e4eb-4cbd-8284-2838cd3df4e5",
@@ -122,6 +136,17 @@
       "side": 1,
       "surprise_pct": 22.47,
       "surprise_px": 0.3831
+    },
+    "LEN": {
+      "entry_date": "2026-12-18",
+      "event_date": "2026-12-16",
+      "exit_date": "2027-01-20",
+      "order_id": "d53b21e2-ccb3-4a28-be92-df6650f98351",
+      "planned_entry": "2026-12-18",
+      "qty": 74,
+      "side": -1,
+      "surprise_pct": -44.76,
+      "surprise_px": -0.9152
     },
     "LULU": {
       "entry_date": "2026-12-10",
@@ -152,9 +177,11 @@
       "surprise_px": 0.482
     },
     "TGT": {
+      "closing": "a9fa6f63-f184-4af1-a654-e5476e7de70f",
       "entry_date": "2026-11-19",
       "entry_fill": 166.615,
       "entry_open": 166.97,
+      "entry_px": 166.615,
       "entry_slip_bp": -21.3,
       "event_date": "2026-11-18",
       "exit_date": "2026-12-18",
@@ -178,6 +205,8 @@
     "HRL|2026-12-03",
     "LULU|2026-12-08",
     "CIEN|2026-12-10",
-    "JBL|2026-12-16"
+    "JBL|2026-12-16",
+    "GIS|2026-12-17",
+    "LEN|2026-12-16"
   ]
 }
