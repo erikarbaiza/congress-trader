@@ -36,3 +36,7 @@ DG,2026-12-03,2026-12-15,12,132.78,139.98,0.0542,5.67,0.054,Consumer Defensive,P
 KR,2026-12-03,2026-12-15,12,67.76,67.76,0.0000,6.03,0.0556,Consumer Defensive,PEAD window closed (10d elapsed),fill
 NTAP,2026-12-02,2026-12-15,13,167.36,165.65,-0.0102,8.81,0.0721,Technology,PEAD window closed (10d elapsed),fill
 OKTA,2026-12-02,2026-12-15,13,198.99,196.00,-0.0150,11.83,0.0907,Technology,PEAD window closed (10d elapsed),fill
+AZO,2026-12-09,2026-12-21,12,3066.62,2932.51,-0.0437,6.74,0.0566,Consumer Cyclical,PEAD window closed (10d elapsed),estimate
+COST,2026-12-11,2026-12-21,10,1060.72,1034.92,-0.0243,14.57,0.1022,Consumer Defensive,PEAD window closed (10d elapsed),estimate
+LULU,2026-12-09,2026-12-21,12,95.89,90.18,-0.0596,65.71,0.1993,Consumer Cyclical,PEAD window closed (10d elapsed),estimate
+SNPS,2026-12-10,2026-12-21,11,451.63,472.63,0.0465,7.02,0.0601,Technology,PEAD window closed (10d elapsed),estimate
