@@ -1,2 +1,2 @@
 ticker,side,event_date,entry_date,exit_date,days_held,entry_price,exit_price,return_pct,surprise_px,surprise_pct,exit_price_source,planned_exit,exit_type,entry_open,entry_slip_bp,exit_close,exit_slip_bp
-TGT,1,2026-11-18,2026-11-19,2026-12-21,32,166.62,166.83,0.0013,0.3573,27.4,estimate,2026-12-18,apertura,166.97,-21.3,,
+TGT,1,2026-11-18,2026-11-19,2026-12-21,32,166.62,164.50,-0.0127,0.3573,27.4,fill,2026-12-18,apertura,166.97,-21.3,166.83,139.7

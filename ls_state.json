@@ -72,6 +72,9 @@
     },
     "DRI": {
       "entry_date": "2026-12-21",
+      "entry_fill": 248.43,
+      "entry_open": 245.49,
+      "entry_slip_bp": -119.8,
       "event_date": "2026-12-18",
       "exit_date": "2027-01-21",
       "order_id": "c537cf03-3db6-41f2-a844-10162458026d",
