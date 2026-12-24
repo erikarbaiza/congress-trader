@@ -99,9 +99,11 @@
       "surprise_px": 0.3962
     },
     "HPE": {
+      "closing": "b3e59018-10dd-4f7b-abbb-b62dba16d937",
       "entry_date": "2026-11-25",
       "entry_fill": 39.0329,
       "entry_open": 37.49,
+      "entry_px": 39.032903,
       "entry_slip_bp": 411.5,
       "event_date": "2026-11-23",
       "exit_date": "2026-12-24",
@@ -183,9 +185,11 @@
       "surprise_px": 0.7179
     },
     "SJM": {
+      "closing": "e2e45ce1-fdef-47a6-9007-3c6e2cd75671",
       "entry_date": "2026-11-25",
       "entry_fill": 129.6258,
       "entry_open": 129.88,
+      "entry_px": 129.625789,
       "entry_slip_bp": -19.6,
       "event_date": "2026-11-24",
       "exit_date": "2026-12-24",
