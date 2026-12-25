@@ -43,9 +43,11 @@
       "surprise_px": 0.3587
     },
     "DE": {
+      "closing": "780160b6-a141-47fc-88f5-a7de4f1ecd8d",
       "entry_date": "2026-11-27",
       "entry_fill": 645.26,
       "entry_open": 650.35,
+      "entry_px": 645.26,
       "entry_slip_bp": 78.3,
       "event_date": "2026-11-25",
       "exit_date": "2026-12-28",
@@ -57,9 +59,11 @@
       "surprise_px": -0.0261
     },
     "DELL": {
+      "closing": "955f1f90-ec56-436b-a766-a651600f41af",
       "entry_date": "2026-11-27",
       "entry_fill": 306.84,
       "entry_open": 307.03,
+      "entry_px": 306.84,
       "entry_slip_bp": -6.2,
       "event_date": "2026-11-24",
       "exit_date": "2026-12-28",
@@ -98,26 +102,12 @@
       "surprise_pct": 12.77,
       "surprise_px": 0.3962
     },
-    "HPE": {
-      "closing": "b3e59018-10dd-4f7b-abbb-b62dba16d937",
-      "entry_date": "2026-11-25",
-      "entry_fill": 39.0329,
-      "entry_open": 37.49,
-      "entry_px": 39.032903,
-      "entry_slip_bp": 411.5,
-      "event_date": "2026-11-23",
-      "exit_date": "2026-12-24",
-      "order_id": "e33c46f4-0910-4868-afe8-74660140b794",
-      "planned_entry": "2026-11-25",
-      "qty": 124,
-      "side": 1,
-      "surprise_pct": 10.85,
-      "surprise_px": 0.2915
-    },
     "HPQ": {
+      "closing": "4c66e9c7-958c-4c79-b2f6-d56bf6df9b14",
       "entry_date": "2026-11-27",
       "entry_fill": 31.1259,
       "entry_open": 31.05,
+      "entry_px": 31.125901,
       "entry_slip_bp": 24.4,
       "event_date": "2026-11-24",
       "exit_date": "2026-12-28",
@@ -183,22 +173,6 @@
       "side": 1,
       "surprise_pct": 65.71,
       "surprise_px": 0.7179
-    },
-    "SJM": {
-      "closing": "e2e45ce1-fdef-47a6-9007-3c6e2cd75671",
-      "entry_date": "2026-11-25",
-      "entry_fill": 129.6258,
-      "entry_open": 129.88,
-      "entry_px": 129.625789,
-      "entry_slip_bp": -19.6,
-      "event_date": "2026-11-24",
-      "exit_date": "2026-12-24",
-      "order_id": "2ed2ac42-0941-42b9-8552-586db346f5a0",
-      "planned_entry": "2026-11-25",
-      "qty": 38,
-      "side": 1,
-      "surprise_pct": 25.0,
-      "surprise_px": 0.482
     }
   },
   "seen": [
