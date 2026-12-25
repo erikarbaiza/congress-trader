@@ -1,9 +1,9 @@
 """
 Prueba offline del ciclo de ls_bot.py con un cliente Alpaca falso: no toca ninguna cuenta, no usa la red y no escribe en
 los ficheros reales. Cubre: entradas en cola para la apertura, simbolo BRK-B -> BRK.B, corto no prestable, no duplicar,
-orden de entrada no ejecutada, desvio frente a la apertura oficial, salida con orden al cierre a los 20 dias habiles,
-orden al cierre fallida -> cierre a la apertura, conciliacion de precios, signo del retorno en cortos y aviso de noches
-sin ejecucion.
+orden de entrada no ejecutada, desvio frente a la apertura oficial, salida en cola para la apertura del dia habil 21,
+orden de salida caducada -> se reenvia, orden CLS antigua -> se cancela y sustituye, conciliacion de precios, signo del
+retorno en cortos y aviso de noches sin ejecucion.
 
 Uso:  python ls_test.py
 """
@@ -52,9 +52,8 @@ class FakeClient:
             self.positions[o.symbol] = NS(symbol=o.symbol, qty=str(o.sign * o.qty), avg_entry_price=str(price),
                                           current_price=str(price), market_value=str(o.sign * o.qty * price))
 
-    def close_position(self, sym):
-        self.closed.append(sym)
-        self.positions.pop(sym, None)
+    def cancel_order_by_id(self, oid):
+        self.orders[oid].status = "canceled"
 
     def get_orders(self, req):
         return [NS(filled_at=datetime(2026, 12, 10, 14, 30, tzinfo=timezone.utc), filled_avg_price="108.0")]
@@ -132,44 +131,76 @@ def main() -> None:
     assert abs(st["positions"]["SHRT"]["entry_slip_bp"] + 50.3) < 0.1                                   # vendio en corto mas caro: a favor
     print("OK noche 2: ejecuciones comprobadas, orden cancelada retirada, desvio frente a la apertura medido")
 
-    # noche previa a la sesion de salida (se han saltado noches: debe avisar)
+    # noche previa a la sesion de salida del backtest (dia 20): aun no se sale; se han saltado noches: debe avisar
     exit_d = date(2026, 12, 8)
     ls_bot.run(exit_d)
     st = state()
-    cls = [o for o in fake.orders.values() if "CLS" in o.tif]
-    assert {o.symbol: o.sign for o in cls} == {"AAA": -1, "BRK.B": -1, "SHRT": 1}, cls                 # vender largos, recomprar el corto
-    assert all(p.get("closing") for p in st["positions"].values()) and not ls_bot.CLOSED.exists()
+    assert not any(p.get("closing") for p in st["positions"].values()) and len(fake.orders) == 4
     assert any(m["ticker"] == "*" and "no corrio" in m["reason"] for m in missed())
-    print("OK noche de salida: 3 ordenes al cierre enviadas, posiciones aun abiertas, aviso de noches sin ejecucion")
+    print("OK dia 20: sin ordenes de salida todavia, aviso de noches sin ejecucion")
 
-    # cierre del dia de salida: AAA y SHRT se ejecutan a 110; la orden de BRK.B expira
-    closed_at = datetime(2026, 12, 8, 21, 0, tzinfo=timezone.utc)
-    for o in cls:
+    # noche previa al dia 21: ordenes DAY en cola (nunca CLS), que se ejecutan en la apertura
+    ls_bot.run(date(2026, 12, 9))
+    st = state()
+    outs = [o for o in fake.orders.values() if o.id not in ("o1", "o2", "o3", "o4")]
+    assert {o.symbol: o.sign for o in outs} == {"AAA": -1, "BRK.B": -1, "SHRT": 1}, outs              # vender largos, recomprar el corto
+    assert all("DAY" in o.tif and "CLS" not in o.tif for o in outs)
+    assert all(p.get("closing") and p["closing_kind"] == "apertura" for p in st["positions"].values()) and not ls_bot.CLOSED.exists()
+    print("OK dia 21: 3 ordenes DAY en cola para la apertura, posiciones aun abiertas")
+
+    # apertura del dia 21: AAA y SHRT se ejecutan a 110; la orden de BRK.B caduca
+    opened_exit = datetime(2026, 12, 9, 14, 30, tzinfo=timezone.utc)
+    for o in outs:
         if o.symbol == "BRK.B":
             o.status = "expired"
         else:
-            fake.fill(o, 110.0, closed_at)
+            fake.fill(o, 110.0, opened_exit)
 
-    # noche siguiente: registra los cierres y cierra BRK.B a la apertura
-    ls_bot.run(date(2026, 12, 9))
-    assert state()["positions"] == {} and fake.closed == ["BRK.B"], (state()["positions"], fake.closed)
+    # noche siguiente: registra los cierres y reenvia la orden de BRK.B
+    ls_bot.run(date(2026, 12, 10))
+    st = state()
+    assert set(st["positions"]) == {"BRK-B"} and st["positions"]["BRK-B"].get("closing"), st["positions"]
+    retry = [o for o in fake.orders.values() if o.symbol == "BRK.B" and o.status == "accepted" and o.sign == -1]
+    assert len(retry) == 1 and "DAY" in retry[0].tif
+    fake.fill(retry[0], 108.0, datetime(2026, 12, 10, 14, 30, tzinfo=timezone.utc))
+    ls_bot.run(date(2026, 12, 11))
+    assert state()["positions"] == {}
     rows = {r["ticker"]: r for r in csv.DictReader(open(ls_bot.CLOSED, encoding="utf-8"))}
     a, s, b = rows["AAA"], rows["SHRT"], rows["BRK-B"]
-    assert a["exit_type"] == "cierre" and a["exit_price_source"] == "fill" and a["exit_price"] == "110.00"
-    assert a["exit_date"] == "2026-12-08" and a["days_held"] == "28"                                    # 20 dias habiles
+    assert a["exit_type"] == "apertura" and a["exit_price_source"] == "fill" and a["exit_price"] == "110.00"
+    assert a["exit_date"] == "2026-12-09" and a["days_held"] == "29" and a["planned_exit"] == "2026-12-08"
     assert abs(float(a["return_pct"]) - 0.10) < 1e-6                                                    # largo: +10 %
     assert abs(float(s["return_pct"]) + 0.10) < 1e-6                                                    # corto: precio sube -> -10 %
-    assert abs(float(a["exit_slip_bp"]) - 90.1) < 0.1 and abs(float(s["exit_slip_bp"]) + 90.1) < 0.1    # frente al cierre oficial 111
+    assert abs(float(a["exit_slip_bp"]) + 1055.3) < 0.1 and abs(float(s["exit_slip_bp"]) - 1055.3) < 0.1   # frente a la apertura oficial 99,5
     assert abs(float(a["entry_slip_bp"]) - 50.3) < 0.1
-    assert b["exit_type"] == "apertura" and b["exit_price_source"] == "fill" and b["exit_price"] == "108.00"
-    assert b["planned_exit"] == "2026-12-08" and b["exit_date"] == "2026-12-10"
-    print("OK cierres: precios reales, signo del corto, desvio frente al cierre oficial, orden fallida cerrada a la apertura")
+    assert b["exit_type"] == "apertura" and b["exit_price"] == "108.00" and b["exit_date"] == "2026-12-10"
+    print("OK cierres: precios reales, signo del corto, desvio frente a la apertura oficial, orden caducada reenviada")
+
+    # orden CLS antigua aun viva (estado previo a este cambio): se cancela y se sustituye por una DAY
+    n0 = len(fake.orders)
+    fake.positions["OLD"] = NS(symbol="OLD", qty="10", avg_entry_price="50", current_price="51", market_value="510")
+    fake.orders["old1"] = NS(id="old1", symbol="OLD", qty=10, tif="CLS", sign=-1, status="accepted", filled_at=None,
+                             filled_avg_price=None)
+    st = state()
+    st["positions"]["OLD"] = {"side": 1, "event_date": "2026-11-09", "entry_date": "2026-11-10", "exit_date": "2026-12-11",
+                              "surprise_px": 1.0, "surprise_pct": 5.0, "qty": 10, "closing": "old1", "entry_px": 50.0,
+                              "entry_fill": 50.0, "entry_slip_bp": 0.0, "entry_open": 50.0}
+    ls_bot.STATE.write_text(json.dumps(st))
+    ls_bot.run(date(2026, 12, 14))
+    assert fake.orders["old1"].status == "canceled"
+    new = [o for k, o in fake.orders.items() if k != "old1" and o.symbol == "OLD"]
+    assert len(new) == 1 and "DAY" in new[0].tif and state()["positions"]["OLD"]["closing_kind"] == "apertura"
+    print("OK orden CLS antigua: cancelada y sustituida por una orden en la apertura")
+    fake.positions.pop("OLD"), fake.orders.pop(new[0].id)
+    st = state()
+    st["positions"].pop("OLD")
+    ls_bot.STATE.write_text(json.dumps(st))
 
     # con el mercado abierto (lanzado a mano) las ordenes son inmediatas y el dia registrado es hoy
     ls_bot.find_candidates = lambda asof, tk: [dict(cand("ZZZ", 1, 9.0), event_date="2026-12-09", entry_day="2026-12-10")]
     ls_bot.run(date(2026, 12, 10), market_open=True)
     assert "ZZZ" in state()["positions"]
-    assert [r["date"] for r in csv.DictReader(open(ls_bot.EQUITY, encoding="utf-8"))][-1] == "2026-12-10"
+    assert "2026-12-10" in [r["date"] for r in csv.DictReader(open(ls_bot.EQUITY, encoding="utf-8"))]
     print("OK mercado abierto: entrada inmediata y registro con fecha de hoy")
     print("TODO OK")
 

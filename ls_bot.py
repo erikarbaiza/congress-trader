@@ -5,8 +5,10 @@ Corre una vez por noche CON EL MERCADO CERRADO (workflow run_ls.yml), en una cue
 (ALPACA_LS_KEY / ALPACA_LS_SECRET). Todo se refiere a la "sesion objetivo": la proxima apertura del mercado.
   1. comprueba las ordenes enviadas en noches anteriores: ejecucion real de cada entrada y su desvio frente a la apertura
      oficial; salidas al cierre ya ejecutadas; ordenes que no llegaron a ejecutarse
-  2. salidas: la posicion cuyo dia de salida es la sesion objetivo recibe una orden al cierre (CLS), como en el backtest
-     (cierre del dia habil 20). Si esa orden falla, la noche siguiente se cierra a la apertura
+  2. salidas: la posicion cuyo dia de salida (cierre del dia habil 20 en el backtest) ya paso recibe una orden DAY que se
+     ejecuta en la apertura de la sesion objetivo, es decir, en la apertura del dia habil 21. Las ordenes al cierre (CLS)
+     caducan SIEMPRE en Alpaca paper (3 de 3 en dic-2026) y la salida llegaba un dia tarde y sin avisar; abrir el dia 21
+     equivale en tiempo transcurrido (21,0 sesiones apertura-a-apertura frente a 20,98 del backtest) y es fiable
   3. entradas: largos / cortos (5 % del patrimonio cada uno, max 10 por lado) para los anuncios cuyo dia de entrada es la
      sesion objetivo (o la anterior, si el bot no corrio). La orden queda en cola y se ejecuta en la apertura, como en el
      backtest. Los cortos, solo si Alpaca los marca shortable y easy_to_borrow
@@ -120,15 +122,19 @@ def _closed_row(t: str, p: dict, entry_px: float, exit_px: float, exit_day: date
 
 
 def _add_exit_slip(row: dict, done: date) -> bool:
-    """Desvio de la salida frente al cierre oficial del dia previsto (el precio que usa el backtest). True si lo anade."""
+    """Desvio de la salida frente al precio oficial de referencia (positivo = coste). Salidas en apertura: apertura oficial del
+    dia de ejecucion. Salidas al cierre (solo ordenes antiguas): cierre oficial del dia previsto. Se guarda en exit_close."""
     if row.get("exit_close") or row.get("exit_price_source") != "fill":
         return False
-    planned = date.fromisoformat(row.get("planned_exit") or row["exit_date"])
-    close = official_price(row["ticker"], planned, "Close") if planned <= done else None
-    if not close:
+    if row.get("exit_type") == "cierre":
+        ref_day, field = date.fromisoformat(row.get("planned_exit") or row["exit_date"]), "Close"
+    else:
+        ref_day, field = date.fromisoformat(row["exit_date"]), "Open"
+    ref = official_price(row["ticker"], ref_day, field) if ref_day <= done else None
+    if not ref:
         return False
-    row["exit_close"] = f"{close:.2f}"
-    row["exit_slip_bp"] = f"{-int(row['side']) * (float(row['exit_price']) / close - 1) * 1e4:.1f}"
+    row["exit_close"] = f"{ref:.2f}"
+    row["exit_slip_bp"] = f"{-int(row['side']) * (float(row['exit_price']) / ref - 1) * 1e4:.1f}"
     return True
 
 
@@ -158,23 +164,32 @@ def check_entries(client: TradingClient, state: dict, session: date, done: date)
 
 
 def check_closings(client: TradingClient, state: dict, done: date) -> None:
-    """Salidas al cierre enviadas en una ejecucion anterior: si se ejecutaron, pasan al diario con su precio real."""
+    """Salidas enviadas en una ejecucion anterior: si se ejecutaron, pasan al diario con su precio real. Si no, se reenvian."""
     for t, p in list(state["positions"].items()):
         if not p.get("closing"):
             continue
+        kind = p.get("closing_kind", "cierre")             # sin closing_kind = orden CLS antigua
         try:
             o = client.get_order_by_id(p["closing"])
         except Exception as e:
             print(f"  [ls] AVISO: no se pudo consultar la orden de salida de {t} ({str(e)[:80]})")
             continue
         if o.filled_at and o.filled_avg_price:
-            row = _closed_row(t, p, p["entry_px"], float(o.filled_avg_price), o.filled_at.date(), "fill", "cierre")
+            row = _closed_row(t, p, p["entry_px"], float(o.filled_avg_price), o.filled_at.date(), "fill", kind)
             _add_exit_slip(row, done)
             _append(CLOSED, CLOSED_COLS, row)
             state["positions"].pop(t)
-            print(f"  [ls] {t:6} cerrada al cierre a {row['exit_price']} ({float(row['return_pct']):+.2%})")
+            print(f"  [ls] {t:6} cerrada ({kind}) a {row['exit_price']} ({float(row['return_pct']):+.2%})")
         elif _status(o) in DEAD:
-            print(f"  [ls] AVISO: la orden al cierre de {t} no se ejecuto ({_status(o)}); se cierra a la apertura")
+            print(f"  [ls] AVISO: la orden de salida de {t} no se ejecuto ({_status(o)}); se reenvia")
+            p.pop("closing")
+        elif kind == "cierre":                              # CLS antigua aun viva: no se ejecutaria; se sustituye por una DAY
+            try:
+                client.cancel_order_by_id(p["closing"])
+            except Exception as e:
+                print(f"  [ls] AVISO: no se pudo cancelar la orden al cierre de {t} ({str(e)[:80]})")
+                continue
+            print(f"  [ls] {t:6} orden al cierre antigua cancelada; se sustituye por una orden en la apertura")
             p.pop("closing")
 
 
@@ -237,33 +252,28 @@ def run(session: date | None = None, dry: bool = False, market_open: bool = Fals
     if orphans:
         print(f"::warning::[ls] posiciones en la cuenta que no estan en el estado (revisar a mano): {orphans}")
 
-    # 1. salidas
+    # 1. salidas: se ejecutan en la apertura del dia habil siguiente al de salida del backtest
     for t, p in list(state["positions"].items()):
         planned = date.fromisoformat(p["exit_date"])
-        if planned > session or p.get("closing"):
+        due = cal[cal.index(planned) + 1] if planned in cal and planned != cal[-1] else planned
+        if due > session or p.get("closing"):
             continue
         lp = live.get(_alp(t))
         if lp is None:
             print(f"  [ls] {t}: sin posicion en la cuenta (orden de entrada no ejecutada); se retira del estado")
             state["positions"].pop(t)
             continue
-        entry_px, last, side = float(lp.avg_entry_price), float(lp.current_price), p["side"]
-        at_close = planned == session and not market_open
-        how = f"orden al cierre del {session}" if at_close else ("ahora" if market_open else "a la apertura (fuera de plazo)")
-        print(f"  [ls] SALIDA {t:6} {'LARGO' if side == 1 else 'CORTO'} — {LS_HOLD_DAYS} dias habiles; {how}")
+        entry_px, side = float(lp.avg_entry_price), p["side"]
+        late = " (fuera de plazo)" if due < session else ""
+        print(f"  [ls] SALIDA {t:6} {'LARGO' if side == 1 else 'CORTO'} — {LS_HOLD_DAYS} dias habiles; "
+              f"{'ahora' if market_open else f'orden en cola para la apertura del {session}'}{late}")
         if dry:
             continue
         try:
-            if at_close:
-                o = client.submit_order(MarketOrderRequest(symbol=_alp(t), qty=abs(int(float(lp.qty))),
-                                                           side=OrderSide.SELL if side == 1 else OrderSide.BUY,
-                                                           time_in_force=TimeInForce.CLS))
-                p.update(closing=str(o.id), entry_px=entry_px)
-            else:
-                client.close_position(_alp(t))
-                _append(CLOSED, CLOSED_COLS, _closed_row(t, p, entry_px, last, session, "estimate",
-                                                         "intradia" if market_open else "apertura"))
-                state["positions"].pop(t)
+            o = client.submit_order(MarketOrderRequest(symbol=_alp(t), qty=abs(int(float(lp.qty))),
+                                                       side=OrderSide.SELL if side == 1 else OrderSide.BUY,
+                                                       time_in_force=TimeInForce.DAY))
+            p.update(closing=str(o.id), closing_kind="intradia" if market_open else "apertura", entry_px=entry_px)
         except Exception as e:
             print(f"  [ls] AVISO: no se pudo enviar la salida de {t} ({str(e)[:100]}); se reintenta en la proxima ejecucion")
 
