@@ -23,6 +23,7 @@ Uso:  python ls_bot.py [--dry-run] [--asof AAAA-MM-DD]     (--asof = sesion obje
 """
 import argparse
 import csv
+import hashlib
 import json
 import math
 import sys
@@ -35,7 +36,7 @@ from alpaca.trading.client import TradingClient
 from alpaca.trading.enums import OrderSide, QueryOrderStatus, TimeInForce
 from alpaca.trading.requests import GetOrdersRequest, MarketOrderRequest
 
-from ls_config import LS_HOLD_DAYS, LS_KEY, LS_MAX_PER_SIDE, LS_POSITION_PCT, LS_SECRET
+from ls_config import LS_ENTRY_OPG_EVERY, LS_HOLD_DAYS, LS_KEY, LS_MAX_PER_SIDE, LS_POSITION_PCT, LS_SECRET
 from ls_signals import find_candidates, official_price, sp500_tickers, trading_calendar
 from trader import _get_data_client, _get_trading_client
 
@@ -44,7 +45,7 @@ STATE, CLOSED, EQUITY, MISSED = (ROOT / n for n in ("ls_state.json", "ls_closed.
 CLOSED_COLS = ["ticker", "side", "event_date", "entry_date", "exit_date", "days_held", "entry_price", "exit_price",
                "return_pct", "surprise_px", "surprise_pct", "exit_price_source",
                # calidad de ejecucion: desvio en puntos basicos frente al precio teorico del backtest (positivo = coste)
-               "planned_exit", "exit_type", "entry_open", "entry_slip_bp", "exit_close", "exit_slip_bp"]
+               "planned_exit", "exit_type", "entry_open", "entry_slip_bp", "exit_close", "exit_slip_bp", "entry_tif"]
 EQUITY_COLS = ["date", "equity", "spy_price", "n_long", "n_short", "long_mv", "short_mv"]
 MISSED_COLS = ["date", "ticker", "side", "reason", "surprise_px", "event_date"]
 DEAD = {"canceled", "expired", "rejected"}     # estados finales de una orden que no se ejecuto
@@ -97,12 +98,28 @@ def _rows(path: Path) -> list[dict]:
 
 
 def _append(path: Path, cols: list[str], row: dict) -> None:
+    if path.exists():                                       # columna nueva: reescribe el fichero con la cabecera actual
+        old = _rows(path)
+        with open(path, newline="", encoding="utf-8") as f:
+            header = next(csv.reader(f), [])
+        if header != cols:
+            with open(path, "w", newline="", encoding="utf-8") as f:
+                w = csv.DictWriter(f, fieldnames=cols)
+                w.writeheader()
+                w.writerows({c: r.get(c, "") for c in cols} for r in old)
     new = not path.exists()
     with open(path, "a", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=cols)
         if new:
             w.writeheader()
         w.writerow({c: row.get(c, "") for c in cols})
+
+
+def _use_opg(key: str, state: dict, market_open: bool) -> bool:
+    """Experimento de ejecucion: orden de apertura (OPG) en una de cada LS_ENTRY_OPG_EVERY entradas, reparto por hash."""
+    if not LS_ENTRY_OPG_EVERY or market_open or key in state.get("force_day", []):
+        return False
+    return int(hashlib.md5(key.encode()).hexdigest(), 16) % LS_ENTRY_OPG_EVERY == 0
 
 
 def _missed(day: date, c: dict, reason: str, dry: bool) -> None:
@@ -118,7 +135,8 @@ def _closed_row(t: str, p: dict, entry_px: float, exit_px: float, exit_day: date
             "entry_price": f"{entry_px:.2f}", "exit_price": f"{exit_px:.2f}",
             "return_pct": f"{(exit_px / entry_px - 1) * p['side']:.4f}", "surprise_px": p["surprise_px"],
             "surprise_pct": p["surprise_pct"], "exit_price_source": source, "planned_exit": p["exit_date"],
-            "exit_type": exit_type, "entry_open": p.get("entry_open", ""), "entry_slip_bp": p.get("entry_slip_bp", "")}
+            "exit_type": exit_type, "entry_open": p.get("entry_open", ""), "entry_slip_bp": p.get("entry_slip_bp", ""),
+            "entry_tif": p.get("entry_tif", "day")}
 
 
 def _add_exit_slip(row: dict, done: date) -> bool:
@@ -151,8 +169,15 @@ def check_entries(client: TradingClient, state: dict, session: date, done: date)
             if o.filled_at and o.filled_avg_price:
                 p["entry_fill"] = round(float(o.filled_avg_price), 4)
             elif _status(o) in DEAD:
-                _missed(session, {"ticker": t, **p}, f"orden de entrada no ejecutada ({_status(o)})", dry=False)
+                kind = p.get("entry_tif", "day")
+                _missed(session, {"ticker": t, **p}, f"orden de entrada {kind.upper()} no ejecutada ({_status(o)})", dry=False)
                 state["positions"].pop(t)
+                if kind == "opg":                    # el experimento no debe perder entradas: se reintenta como DAY (un dia tarde)
+                    key = f"{t}|{p['event_date']}"
+                    state.setdefault("force_day", []).append(key)
+                    if key in state["seen"]:
+                        state["seen"].remove(key)
+                    print(f"  [ls] {t:6} orden OPG no ejecutada; se reintenta como orden DAY en la proxima sesion")
                 continue
         if p.get("entry_fill") and "entry_slip_bp" not in p and date.fromisoformat(p["entry_date"]) <= done:
             opn = official_price(t, date.fromisoformat(p["entry_date"]), "Open")
@@ -309,10 +334,17 @@ def run(session: date | None = None, dry: bool = False, market_open: bool = Fals
                 print(f"  [ls] ENTRADA {t:6} {'LARGO' if side == 1 else 'CORTO'} x{qty} (~{qty * price:,.0f} $) — sorpresa/precio "
                       f"{c['surprise_px']:+.3f}%, sorpresa {c['surprise_pct']:+.1f}%{late}")
                 if not dry:
-                    o = client.submit_order(MarketOrderRequest(symbol=_alp(t), qty=qty,
-                                                               side=OrderSide.BUY if side == 1 else OrderSide.SELL,
-                                                               time_in_force=TimeInForce.DAY))
-                    state["positions"][t] = {"side": side, "event_date": c["event_date"], "entry_date": session.isoformat(),
+                    tif = "opg" if _use_opg(key, state, market_open) else "day"
+                    req = dict(symbol=_alp(t), qty=qty, side=OrderSide.BUY if side == 1 else OrderSide.SELL)
+                    try:
+                        o = client.submit_order(MarketOrderRequest(**req, time_in_force=TimeInForce.OPG if tif == "opg" else TimeInForce.DAY))
+                    except Exception as e:
+                        if tif != "opg":
+                            raise
+                        print(f"  [ls] AVISO: {t} rechazada como OPG ({str(e)[:80]}); se envia como DAY")
+                        tif = "day"
+                        o = client.submit_order(MarketOrderRequest(**req, time_in_force=TimeInForce.DAY))
+                    state["positions"][t] = {"entry_tif": tif, "side": side, "event_date": c["event_date"], "entry_date": session.isoformat(),
                                              "exit_date": exit_date.isoformat(), "surprise_px": c["surprise_px"],
                                              "surprise_pct": c["surprise_pct"], "qty": qty, "order_id": str(o.id),
                                              "planned_entry": c.get("entry_day", session.isoformat())}
@@ -343,11 +375,16 @@ def run(session: date | None = None, dry: bool = False, market_open: bool = Fals
                                           "short_mv": f"{sum(x for x in mv if x < 0):.2f}"})
         STATE.write_text(json.dumps(state, indent=2, sort_keys=True), encoding="utf-8")
         reconcile(client, done)
-    slips = [float(x) for x in ([p.get("entry_slip_bp", "") for p in state["positions"].values()]
-                                + [r.get("entry_slip_bp", "") for r in _rows(CLOSED)]) if x not in ("", None)]
-    if slips:
-        print(f"[ls] desvio medio de entrada frente a la apertura oficial: {sum(slips) / len(slips):+.1f} pb en {len(slips)} "
+    arms: dict[str, list[float]] = {"day": [], "opg": []}
+    for r in list(state["positions"].values()) + _rows(CLOSED):
+        if r.get("entry_slip_bp") not in ("", None):
+            arms[r.get("entry_tif") or "day"].append(float(r["entry_slip_bp"]))
+    allv = arms["day"] + arms["opg"]
+    if allv:
+        print(f"[ls] desvio medio de entrada frente a la apertura oficial: {sum(allv) / len(allv):+.1f} pb en {len(allv)} "
               f"entradas (el backtest supone 10 pb por orden)")
+        if arms["opg"]:
+            print("[ls] experimento OPG: " + " | ".join(f"{k.upper()} {sum(v) / len(v):+.1f} pb (n={len(v)})" for k, v in arms.items() if v))
     print(f"[ls] {'(simulacro, sin ordenes) ' if dry else ''}posiciones: {n_side[1]} largas / {n_side[-1]} cortas | candidatos: "
           f"{sum(1 for c in cands if c['side'] == 1)} largos, {sum(1 for c in cands if c['side'] == -1)} cortos")
 

@@ -35,6 +35,8 @@ class FakeClient:
         return list(self.positions.values())
 
     def submit_order(self, req):
+        if "OPG" in str(req.time_in_force).upper() and req.symbol in getattr(self, "reject_opg", ()):
+            raise RuntimeError("order_time_in_force opg not supported")
         o = NS(id=f"o{len(self.orders) + 1}", symbol=req.symbol, qty=req.qty, tif=str(req.time_in_force).upper(),
                sign=1 if "BUY" in str(req.side).upper() else -1, status="accepted", filled_at=None, filled_avg_price=None)
         self.orders[o.id] = o
@@ -80,6 +82,7 @@ def main() -> None:
     ls_bot._ls_client = lambda: fake
     ls_bot._get_trading_client = lambda: FakeTrading()
     ls_bot.sp500_tickers = lambda: []
+    ls_bot.LS_ENTRY_OPG_EVERY = 0                      # experimento OPG desactivado salvo en su propia prueba
     ls_bot.trading_calendar = weekdays
     ls_bot.official_price = lambda t, d, field: 99.5 if field == "Open" else 111.0
 
@@ -195,6 +198,33 @@ def main() -> None:
     st = state()
     st["positions"].pop("OLD")
     ls_bot.STATE.write_text(json.dumps(st))
+
+    # experimento OPG: todas las entradas como OPG; una rechazada -> DAY; una caducada -> se reintenta como DAY un dia tarde
+    ls_bot.LS_ENTRY_OPG_EVERY = 1
+    fake.reject_opg = {"RJ"}
+    ls_bot.find_candidates = lambda asof, tk: [dict(cand(t, 1, 5.0 - k), event_date="2026-12-14", entry_day="2026-12-15")
+                                               for k, t in enumerate(("OK1", "RJ", "EXP"))]
+    ls_bot.run(date(2026, 12, 15))
+    st = state()["positions"]
+    assert {t: p["entry_tif"] for t, p in st.items()} == {"OK1": "opg", "RJ": "day", "EXP": "opg"}, st
+    tifs = {o.symbol: o.tif for o in fake.orders.values() if o.symbol in ("OK1", "RJ", "EXP")}
+    assert "OPG" in tifs["OK1"] and "DAY" in tifs["RJ"] and "OPG" in tifs["EXP"], tifs
+    for o in fake.orders.values():
+        if o.symbol == "EXP":
+            o.status = "expired"
+        elif o.symbol in ("OK1", "RJ"):
+            fake.fill(o, 100.0, datetime(2026, 12, 15, 14, 30, tzinfo=timezone.utc))
+    ls_bot.run(date(2026, 12, 16))                                                                      # reintento de EXP
+    st = state()
+    assert st["positions"]["EXP"]["entry_tif"] == "day" and "EXP|2026-12-14" in st["force_day"], st["positions"]["EXP"]
+    assert st["positions"]["OK1"]["entry_tif"] == "opg" and "entry_slip_bp" in st["positions"]["OK1"]
+    assert any(m["ticker"] == "EXP" and "OPG no ejecutada" in m["reason"] for m in missed())
+    print("OK experimento OPG: orden OPG, rechazo -> DAY, caducada -> reintento DAY")
+    ls_bot.LS_ENTRY_OPG_EVERY = 0
+    ls_bot.find_candidates = lambda asof, tk: []
+    hdr = open(ls_bot.CLOSED, encoding="utf-8").readline().strip().split(",") if ls_bot.CLOSED.exists() else []
+    assert hdr[-1] == "entry_tif", hdr
+    print("OK diario: columna entry_tif")
 
     # con el mercado abierto (lanzado a mano) las ordenes son inmediatas y el dia registrado es hoy
     ls_bot.find_candidates = lambda asof, tk: [dict(cand("ZZZ", 1, 9.0), event_date="2026-12-09", entry_day="2026-12-10")]
