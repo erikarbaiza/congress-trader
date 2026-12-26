@@ -43,7 +43,6 @@
       "surprise_px": 0.3587
     },
     "DE": {
-      "closing": "780160b6-a141-47fc-88f5-a7de4f1ecd8d",
       "entry_date": "2026-11-27",
       "entry_fill": 645.26,
       "entry_open": 650.35,
@@ -59,7 +58,6 @@
       "surprise_px": -0.0261
     },
     "DELL": {
-      "closing": "955f1f90-ec56-436b-a766-a651600f41af",
       "entry_date": "2026-11-27",
       "entry_fill": 306.84,
       "entry_open": 307.03,
@@ -103,7 +101,6 @@
       "surprise_px": 0.3962
     },
     "HPQ": {
-      "closing": "4c66e9c7-958c-4c79-b2f6-d56bf6df9b14",
       "entry_date": "2026-11-27",
       "entry_fill": 31.1259,
       "entry_open": 31.05,
