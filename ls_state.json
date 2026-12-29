@@ -43,6 +43,8 @@
       "surprise_px": 0.3587
     },
     "DE": {
+      "closing": "e5dbb649-ce66-4ba5-8e00-9403697efc8b",
+      "closing_kind": "apertura",
       "entry_date": "2026-11-27",
       "entry_fill": 645.26,
       "entry_open": 650.35,
@@ -58,6 +60,8 @@
       "surprise_px": -0.0261
     },
     "DELL": {
+      "closing": "15734a0e-8f35-4196-b58a-faf20b70a520",
+      "closing_kind": "apertura",
       "entry_date": "2026-11-27",
       "entry_fill": 306.84,
       "entry_open": 307.03,
@@ -101,6 +105,8 @@
       "surprise_px": 0.3962
     },
     "HPQ": {
+      "closing": "d2c0de78-2271-4398-8df7-e604e2b141c7",
+      "closing_kind": "apertura",
       "entry_date": "2026-11-27",
       "entry_fill": 31.1259,
       "entry_open": 31.05,
