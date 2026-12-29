@@ -40,4 +40,8 @@ AZO,2026-12-09,2026-12-22,13,3066.62,2957.84,-0.0355,6.74,0.0566,Consumer Cyclic
 COST,2026-12-11,2026-12-22,11,1060.72,1046.62,-0.0133,14.57,0.1022,Consumer Defensive,PEAD window closed (10d elapsed),fill
 LULU,2026-12-09,2026-12-22,13,95.89,90.82,-0.0528,65.71,0.1993,Consumer Cyclical,PEAD window closed (10d elapsed),fill
 SNPS,2026-12-10,2026-12-22,12,451.63,455.90,0.0095,7.02,0.0601,Technology,PEAD window closed (10d elapsed),fill
-ORCL,2026-12-15,2026-12-25,10,106.22,120.04,0.1301,7.94,0.0668,Technology,PEAD window closed (10d elapsed),estimate
+ORCL,2026-12-15,2026-12-28,13,106.22,116.89,0.1005,7.94,0.0668,Technology,PEAD window closed (10d elapsed),fill
+CCL,2026-12-18,2026-12-29,10,31.67,29.92,-0.0553,9.09,0.0744,Consumer Cyclical,PEAD window closed (10d elapsed),estimate
+FDS,2026-12-17,2026-12-29,11,300.72,312.78,0.0401,5.0,0.0485,Financial Services,PEAD window closed (10d elapsed),estimate
+GIS,2026-12-17,2026-12-29,11,30.44,31.36,0.0302,12.77,0.0964,Consumer Defensive,PEAD window closed (10d elapsed),estimate
+JBL,2026-12-16,2026-12-29,12,293.99,297.90,0.0133,22.47,0.153,Technology,PEAD window closed (10d elapsed),estimate
